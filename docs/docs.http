@@ -1,0 +1,86 @@
+@docs_HostAddress = http://localhost:5123
+
+### Buscar todos os exemplos
+GET {{docs_HostAddress}}/exemplos
+Accept: application/json
+
+### Buscar exemplo por ID
+GET {{docs_HostAddress}}/exemplos/3
+Accept: application/json
+
+### Criar exemplo
+POST {{docs_HostAddress}}/exemplos
+Accept: application/json
+Content-Type: application/json
+
+{
+    "nome_documento": "Exemplo 3",
+    "tipo": "docx",
+    "descricao": "Documento de exemplo",
+    "UsuariosAutorizados": ["Bruno"]
+}
+
+### Atualiza o objeto
+PUT {{docs_HostAddress}}/exemplos/1
+Accept: application/json
+Content-Type: application/json
+
+{
+    "nome": "Nova planilha",
+    "tipo": "xlsx"
+}
+
+### Atualiza parcialmente o objeto, somente o nome
+PATCH {{docs_HostAddress}}/exemplos/2
+Accept: application/json
+Content-Type: application/json
+
+{
+    "nome": "Patch do exemplo 2"
+}
+
+### Remove exemplo por ID
+DELETE {{docs_HostAddress}}/exemplos/4
+Accept: application/json
+
+
+### Criar exemplo
+POST {{docs_HostAddress}}/exemplos/desserializar
+Accept: application/json
+
+
+
+### consulta de exemplo com min length
+GET {{docs_HostAddress}}/exemplos/tipo/con
+Accept: application/json
+
+
+
+### Relatório financeiro genérico
+GET {{docs_HostAddress}}/relatorios
+Accept: application/json
+
+### Relatório financeiro anual
+GET {{docs_HostAddress}}/relatorios/anual/2025
+Accept: application/json
+
+### Relatório de categorias
+GET {{docs_HostAddress}}/relatorios/vendas
+Accept: application/json
+
+
+### Curto circuito 1
+GET {{docs_HostAddress}}/admin
+Accept: application/json
+
+### Curto circuito 2
+GET {{docs_HostAddress}}/robots.txt
+Accept: application/json
+
+### Endpoint simulando erro
+GET {{docs_HostAddress}}/exemplos/consultarContrato
+Accept: application/json
+
+### Endpoint simulando erro de bad request
+GET {{docs_HostAddress}}/exemplos/consultarContratoBadRequest
+Accept: application/json
