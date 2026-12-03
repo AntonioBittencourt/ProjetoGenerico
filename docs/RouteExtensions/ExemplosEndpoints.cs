@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using docs.Dtos; // <-- Se no arquivo de DTOs estiver outro namespace (ex: docs.Models), coloque o mesmo aqui!
 using System.Diagnostics;
+using Microsoft.AspNetCore.Identity;
 
 
 
@@ -59,6 +60,9 @@ public static class ExemplosEndpoints
 
         //grupo.MapGet("/", () => Results.Ok("lista"));
         //grupo.MapGet("/{id}", (int id) => Results.Ok($"Exemplo {id}"));
+
+
+        var passwordHasher = new PasswordHasher<UsuarioInterno>();
 
         grupo.MapPost("/", ([FromBody] CriarUsuarioDto dto) =>
         {
@@ -117,10 +121,13 @@ public static class ExemplosEndpoints
                 Id = Guid.NewGuid(),
                 Nome = dto.Nome.Trim(),
                 Email = dto.Email.Trim(),
-                Senha = dto.Senha,
+                //Senha = dto.Senha,
                 Ativo = true,
                 CriadoEm = DateTime.UtcNow
             };
+
+            // gera o hash seguro com salt aleatório
+            novoUsuario.SenhaHash = passwordHasher.HashPassword(novoUsuario, dto.Senha);
 
             usuarios.Add(novoUsuario.Id, novoUsuario);
 
