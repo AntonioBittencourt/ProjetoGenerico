@@ -44,6 +44,14 @@ builder.Services.AddScoped<ExemplosRepository>(); // injeta exemplos repository
 // builder.Services.AddProblemDetails();
 var app = builder.Build();
 
+
+app.Logger.LogInformation(
+    "API de Usuários iniciada no ambiente {Ambiente} em {TimestampUtc} (UTC)",
+    app.Environment.EnvironmentName,
+    DateTime.UtcNow.ToString("dd/MM/yyyy HH:mm:ss"));
+
+
+
 // Versão mais antiga, mas 100% funcional ainda
 app.UseExceptionHandler("/Error");
 

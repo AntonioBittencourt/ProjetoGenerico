@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 using docs.Dtos; // <-- Se no arquivo de DTOs estiver outro namespace (ex: docs.Models), coloque o mesmo aqui!
 using System.Diagnostics;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
+
 
 
 
@@ -43,7 +45,7 @@ public static class ExemplosEndpoints
         var usuarios = new Dictionary<Guid, UsuarioInterno>();
         var grupo = app.MapGroup("/api/v1/usuarios");
 
-
+        var logger = app.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("UsuariosEndpoints");
 
 
         // Função auxiliar simples para montar o envelope anaterior ao uso de filtros
@@ -75,8 +77,15 @@ public static class ExemplosEndpoints
     string.IsNullOrWhiteSpace(dto.Email) ||
     string.IsNullOrWhiteSpace(dto.Senha))
             {
+                // Log estruturado de falha sem registrar dto.Senha
+                logger.LogWarning("Tentativa de cadastro inválido na rota {Rota}: campos obrigatórios ausentes.", "/api/v1/usuarios");
                 return Results.BadRequest(CriarEnvelope(new { erro = "Nome, email e senha são obrigatórios." }, sw));
             }
+
+
+            
+
+
 
             /*
             string jsonFixo = """
@@ -131,13 +140,15 @@ public static class ExemplosEndpoints
 
             usuarios.Add(novoUsuario.Id, novoUsuario);
 
+
+            logger.LogInformation("Usuário {UsuarioId} cadastrado com sucesso em {CriadoEmUtc} (UTC).", novoUsuario.Id, novoUsuario.CriadoEm);
+
             var resposta = UsuarioResponseDto.FromInterno(novoUsuario);
             return Results.Created($"/api/v1/usuarios/{novoUsuario.Id}", CriarEnvelope(resposta, sw));
 
         })
-
-
-        .WithDescription("Cadastra um usuário. Horários em UTC (dd/MM/yyyy HH:mm:ss).");
+        .WithDescription("Cadastra um usuário. Horários em UTC (dd/MM/yyyy HH:mm:ss).")
+        .AddEndpointFilter<ValidacaoDtoFilter<CriarUsuarioDto>>();
 
 
         grupo.MapGet("/", () =>
@@ -181,11 +192,16 @@ public static class ExemplosEndpoints
             var sw = Stopwatch.StartNew();
 
             if (!usuarios.TryGetValue(id, out var usuario))
+            {
+                logger.LogWarning("Falha ao localizar usuário {UsuarioId} na operação {Metodo} {Rota}.", id, "GET", $"/api/v1/usuarios/{id}");
                 return Results.NotFound(CriarEnvelope(new { erro = "Usuário não encontrado." }, sw));
+            }
+
+
 
             return Results.Ok(CriarEnvelope(UsuarioResponseDto.FromInterno(usuario), sw));
 
-        }).AddEndpointFilter<ValidacaoDtoFilter<CriarUsuarioDto>>();
+        });
 
 
 
@@ -202,7 +218,12 @@ public static class ExemplosEndpoints
             var sw = Stopwatch.StartNew();
 
             if (!usuarios.TryGetValue(id, out var usuario))
+            {
+                logger.LogWarning("Falha ao localizar usuário {UsuarioId} na operação {Metodo} {Rota}.", id, "PUT", $"/api/v1/usuarios/{id}");
                 return Results.NotFound(CriarEnvelope(new { erro = "Usuário não encontrado." }, sw));
+            }
+
+            
 
             if (string.IsNullOrWhiteSpace(dto.Nome) || string.IsNullOrWhiteSpace(dto.Email))
                 return Results.BadRequest(CriarEnvelope(new { erro = "Nome e email são obrigatórios." }, sw));
@@ -210,8 +231,10 @@ public static class ExemplosEndpoints
             usuario.Nome = dto.Nome.Trim();
             usuario.Email = dto.Email.Trim();
 
-            return Results.Ok(CriarEnvelope(UsuarioResponseDto.FromInterno(usuario), sw));
+            
 
+            logger.LogInformation("Dados cadastrais do usuário {UsuarioId} atualizados.", id);
+            return Results.Ok(CriarEnvelope(UsuarioResponseDto.FromInterno(usuario), sw));
 
 
         }).AddEndpointFilter<ValidacaoDtoFilter<AtualizarUsuarioPutDto>>();
@@ -239,6 +262,10 @@ public static class ExemplosEndpoints
             usuario.Ativo = false;
 
             return Results.Ok(CriarEnvelope(UsuarioResponseDto.FromInterno(usuario), sw));
+
+
+            logger.LogInformation("Usuário {UsuarioId} desativado (Ativo = {Ativo}).", id, usuario.Ativo);
+
         });
 
 
