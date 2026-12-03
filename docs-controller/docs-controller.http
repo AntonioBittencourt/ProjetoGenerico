@@ -1,6 +1,0 @@
-@docs_controller_HostAddress = http://localhost:5144
-
-GET {{docs_controller_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
