@@ -1,0 +1,235 @@
+
+@docs_HostAddress = http://localhost:5000
+# Depois de rodar o POST abaixo, copie o "id" retornado e cole aqui:
+@usuarioId = COLE-O-GUID-RETORNADO-NO-POST-AQUI
+
+
+
+# deixa @usuariId sempre apontado para criarMaria
+@docs_HostAddress = http://localhost:5000
+@usuarioId = {{criarMaria.response.body.$.dados_resposta.id}}
+
+
+
+
+
+### 1. Cadastrar novo usuário (POST - deve retornar 201 Created)
+
+# @name criarMaria
+POST {{docs_HostAddress}}/api/v1/usuarios
+Accept: application/json
+Content-Type: application/json
+
+{
+    "nome": "Maria Silva",
+    "email": "maria@email.com",
+    "senha": "123456"
+}
+
+### 2. Testar validação de cadastro inválido (POST sem senha - deve retornar 400 Bad Request)
+POST {{docs_HostAddress}}/api/v1/usuarios
+Accept: application/json
+Content-Type: application/json
+
+{
+    "nome": "João Sem Senha",
+    "email": "joao@email.com"
+}
+
+### 3. Listar todos os usuários (GET - deve retornar 200 OK)
+GET {{docs_HostAddress}}/api/v1/usuarios
+Accept: application/json
+
+### 4. Buscar usuário por ID (GET - cole o GUID na variável @usuarioId acima)
+GET {{docs_HostAddress}}/api/v1/usuarios/{{usuarioId}}
+Accept: application/json
+
+### 5. Atualizar nome e email do usuário (PUT - deve retornar 200 OK)
+PUT {{docs_HostAddress}}/api/v1/usuarios/{{usuarioId}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "nome": "Maria Silva Atualizada",
+    "email": "maria.nova@email.com"
+}
+
+### 6. Desativar usuário (PATCH - deve mudar "ativo" para false)
+PATCH {{docs_HostAddress}}/api/v1/usuarios/{{usuarioId}}/desativacao
+Accept: application/json
+
+
+
+### teste de erro 500
+GET {{docs_HostAddress}}/api/v1/usuarios/simular-erro
+Accept: application/json
+
+
+
+
+### Teste 1: E-mail inválido e senha vazia no POST (deve retornar 400 com a lista "erros")
+POST {{docs_HostAddress}}/api/v1/usuarios
+Content-Type: application/json
+
+{
+    "nome": "Carlos Teste",
+    "email": "email-sem-arroba.com",
+    "senha": ""
+}
+
+### Teste 2: Nome vazio no PUT (deve retornar 400 pelo filtro antes de atualizar)
+PUT {{docs_HostAddress}}/api/v1/usuarios/{{usuarioId}}
+Content-Type: application/json
+
+{
+    "nome": "",
+    "email": "carlos@email.com"
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#@docs_HostAddress = http://localhost:5123
+
+### Buscar todos os exemplos
+#GET {{docs_HostAddress}}/exemplos
+#Accept: application/json
+
+### Buscar exemplo por ID
+#GET {{docs_HostAddress}}/exemplos/3
+#Accept: application/json
+
+### Criar exemplo
+#POST {{docs_HostAddress}}/exemplos
+#Accept: application/json
+#Content-Type: application/json
+
+#{
+#    "nome_documento": "Exemplo 3",
+#    "tipo": "docx",
+#    "descricao": "Documento de exemplo",
+#    "UsuariosAutorizados": ["Bruno"]
+#}
+
+### Atualiza o objeto
+#PUT {{docs_HostAddress}}/exemplos/1
+#Accept: application/json
+#Content-Type: application/json
+
+#{
+#    "nome": "Nova planilha",
+#    "tipo": "xlsx"
+#}
+
+### Atualiza parcialmente o objeto, somente o nome
+#PATCH {{docs_HostAddress}}/exemplos/2
+#Accept: application/json
+#Content-Type: application/json
+
+#{
+#    "nome": "Patch do exemplo 2"
+#}
+
+### Remove exemplo por ID
+#DELETE {{docs_HostAddress}}/exemplos/4
+#Accept: application/json
+
+
+### Criar exemplo
+#POST {{docs_HostAddress}}/exemplos/desserializar
+#Accept: application/json
+
+
+
+### consulta de exemplo com min length
+#GET {{docs_HostAddress}}/exemplos/tipo/con
+#Accept: application/json
+
+
+
+### Relatório financeiro genérico
+#GET {{docs_HostAddress}}/relatorios
+#Accept: application/json
+
+### Relatório financeiro anual
+#GET {{docs_HostAddress}}/relatorios/anual/2025
+#Accept: application/json
+
+### Relatório de categorias
+#GET {{docs_HostAddress}}/relatorios/vendas
+#Accept: application/json
+
+
+### Curto circuito 1
+#GET {{docs_HostAddress}}/admin
+#Accept: application/json
+
+### Curto circuito 2
+#GET {{docs_HostAddress}}/robots.txt
+#Accept: application/json
+
+### Endpoint simulando erro
+#GET {{docs_HostAddress}}/exemplos/consultarContrato
+#Accept: application/json
+
+### Endpoint simulando erro de bad request
+#GET {{docs_HostAddress}}/exemplos/consultarContratoBadRequest
+#Accept: application/json
